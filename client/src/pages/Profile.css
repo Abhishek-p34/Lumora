@@ -1,0 +1,27 @@
+.profile-page { width: min(820px, 92%); margin: 36px auto 72px; }
+.profile-card { overflow: hidden; }
+.profile-cover { height: 190px; background: linear-gradient(120deg, #c4a8ff, #f7b9d9 58%, #ffe2bc); }
+.profile-content { padding: 0 34px 32px; }
+.profile-avatar-wrap { margin-top: -62px; margin-bottom: 16px; }
+.profile-avatar { display: grid; width: 124px; height: 124px; place-items: center; object-fit: cover; border: 5px solid white; border-radius: 50%; background: #eee7ff; color: var(--color-purple); font-size: 42px; font-weight: 800; }
+.profile-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.profile-heading h1 { color: var(--color-ink); font-size: 28px; }
+.profile-username, .profile-bio, .profile-hint { color: var(--color-muted); }
+.profile-username { margin-top: 3px; }
+.profile-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.profile-actions button, .profile-heading > button, .profile-edit-form button { min-height: 40px; padding: 0 16px; }
+.profile-secondary { border: 1px solid var(--color-border); border-radius: 10px; background: #fff; color: var(--color-ink); font-weight: 650; cursor: pointer; }
+.profile-secondary:disabled { opacity: .6; cursor: wait; }
+.profile-file-input { display: none; }
+.profile-bio { margin: 22px 0; line-height: 1.65; white-space: pre-wrap; }
+.profile-stats { display: flex; gap: 26px; color: var(--color-muted); }
+.profile-stats strong { color: var(--color-ink); }
+.profile-hint { margin-top: 24px; font-size: 14px; }
+.profile-hint a { color: var(--color-purple); font-weight: 700; }
+.profile-edit-form { display: grid; gap: 16px; margin: 22px 0; }
+.profile-edit-form label { display: grid; gap: 7px; color: var(--color-ink); font-size: 14px; font-weight: 650; }
+.profile-edit-form input, .profile-edit-form textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: 10px; color: var(--color-ink); background: #fff; resize: vertical; }
+.profile-edit-form button { justify-self: start; }
+.profile-feedback, .profile-loading { padding: 18px 24px; color: var(--color-muted); }
+.profile-feedback.is-error { color: #b42354; background: #fff4f6; }
+@media (max-width: 600px) { .profile-page { margin-top: 20px; } .profile-cover { height: 140px; } .profile-content { padding: 0 20px 24px; } .profile-heading { flex-direction: column; } .profile-actions { justify-content: flex-start; } .profile-heading h1 { font-size: 24px; } }
