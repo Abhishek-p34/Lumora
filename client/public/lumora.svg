@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Lumora</title>
+  <defs>
+    <linearGradient id="glow" x1=".1" y1="1" x2=".85" y2="0">
+      <stop stop-color="#ff8852"/><stop offset=".32" stop-color="#fa4182"/>
+      <stop offset=".69" stop-color="#a33bf0"/><stop offset="1" stop-color="#5149f5"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="19" fill="url(#glow)"/>
+  <path d="M16 43C31 34 39 13 30 13c-9 0-17 34-3 36 9 2 17-5 21-11" fill="none" stroke="white" stroke-width="5.7" stroke-linecap="round"/>
+  <path fill="white" d="M45 13c1.3 6.6 3.4 9 10 10-6.6 1.4-8.7 3.6-10 10-1-6.4-3.5-8.6-10-10 6.5-1 9-3.4 10-10"/>
+</svg>

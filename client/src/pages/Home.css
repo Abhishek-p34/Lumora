@@ -1,0 +1,60 @@
+.dashboard-layout { display:grid; grid-template-columns:minmax(0,510px) 240px; gap:78px; max-width:880px; margin:auto; padding:32px 24px; font-size:14px; }
+.main-feed { min-width:0; }
+.dashboard-layout a { text-decoration:none; color:inherit; }
+.feed-title,.post-header,.composer-footer,.composer-buttons,.post-edit-actions,.post-actions,.comments-panel form { display:flex; align-items:center; gap:12px; }
+.feed-title,.composer-footer { justify-content:space-between; }
+.feed-title h1 { font-size:21px; letter-spacing:-.6px; }
+.feed-title a,.right-sidebar a:not(:first-child) { color:#086cc5; font-weight:600; }
+.people { display:flex; gap:16px; overflow-x:auto; padding:24px 0 14px; }
+.people a { flex:none; width:76px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:center; font-size:12px; }
+.people b,.post-avatar { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:#f1eaff; color:#604392; object-fit:cover; flex:none; }
+.people b { position:relative; width:64px; height:64px; margin:3px auto 10px; border:3px solid white; font-size:17px; }
+.people b::before { content:""; position:absolute; inset:-6px; border-radius:50%; background:linear-gradient(45deg,#ffb828,#ff356e,#9526eb); z-index:-1; }
+.people img { width:100%; height:100%; border-radius:50%; object-fit:cover; min-height:0; }
+.my-photo::after { content:"+"; position:absolute; bottom:-5px; right:-6px; background:#111; color:white; width:21px; border-radius:50%; border:2px solid white; }
+.screen-time { border-bottom:1px solid #ddd; padding:12px 0; color:#666; font-size:13px; }
+.screen-time summary, .dashboard-layout button { cursor:pointer; }
+.wellbeing-card,.wellbeing-controls,.post-edit-form,.comments-panel,.comment-list { display:grid; gap:12px; margin:12px 0; }
+.wellbeing-copy .eyebrow { display:none; }
+.usage-summary { display:flex; gap:26px; margin:12px 0; }
+.usage-summary dd { color:#111; font-size:18px; font-weight:bold; }
+.dashboard-layout .button-gradient,.home-secondary-button { padding:9px 14px; }
+.home-secondary-button { background:#eee; border:0; border-radius:8px; }
+.home-file-input { display:none; }
+.create-dialog { margin:auto; width:min(94vw,490px); border:none; border-radius:16px; padding:24px; }
+.create-dialog::backdrop { background:#0009; }
+.dismiss { float:right; background:none; border:0; padding:4px; }
+.create-dialog .surface-card,.post-card.surface-card { border:none; border-radius:0; }
+.create-dialog textarea,.post-edit-form textarea,.comments-panel input { padding:12px; border:1px solid #ddd; border-radius:8px; width:100%; min-width:0; }
+.create-dialog textarea { min-height:130px; margin:18px 0; resize:vertical; }
+.composer-footer { flex-wrap:wrap; font-size:13px; }
+.selected-images { display:grid; overflow-wrap:anywhere; margin-bottom:12px; }
+.home-feedback,.create-dialog [role=alert] { color:#b42346; padding:10px 0; }
+.post-card.surface-card { padding:18px 0; border-bottom:1px solid #ddd; overflow-wrap:anywhere; }
+.post-header { margin-bottom:12px; gap:9px; }
+.post-author { font-weight:650; }
+.post-date,.comment-link,.right-sidebar small,.right-sidebar h3 { color:#666; }
+.post-date,.post-owner-actions { font-size:12px; }
+.post-owner-actions { margin-left:auto; display:flex; gap:8px; }
+.post-owner-actions button,.post-actions button,.comment-link { background:none; border:0; padding:4px 0; }
+.post-media-grid { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; border-radius:4px; background:#fafafa; }
+.post-media-grid img { flex:0 0 100%; width:100%; max-height:635px; object-fit:contain; scroll-snap-align:start; }
+.post-actions { margin:6px 0 2px; }
+.post-actions button[aria-pressed=true] { color:#ff3040; }
+.post-caption { white-space:pre-wrap; line-height:1.45; margin:6px 0; }
+.empty-feed { margin:30px 0; text-align:center; padding:40px 12px; }
+.empty-feed h3 { margin:10px 0; }
+.right-sidebar { display:grid; align-content:start; gap:20px; padding-top:12px; overflow-wrap:anywhere; }
+.right-sidebar small { display:block; margin-top:4px; font-size:14px; }
+.right-sidebar h3 { margin-top:14px; font-size:14px; }
+.right-sidebar p { color:#888; margin-top:18px; font-size:12px; }
+@media(max-width:980px) {
+  .dashboard-layout { display:block; max-width:550px; padding:20px 14px; }
+  .right-sidebar { display:none; }
+}
+@media(max-width:460px) {
+  .post-media-grid { margin-inline:-14px; border-radius:0; }
+  .post-date { display:none; }
+}
+.people { scrollbar-width: thin; scrollbar-color: #ddd transparent; gap: 10px; }
+@media (pointer: coarse) { .people { scrollbar-width: none; } }
