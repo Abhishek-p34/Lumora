@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const Follow = require("../models/Follow");
+const { notify } = require("../services/activity");
 const { deleteImage, uploadImage } = require("../services/storageService");
 
 const USER_ID_PATTERN = /^[a-f\d]{24}$/i;
@@ -110,7 +111,11 @@ exports.getOwnProfile = async (req, res) => {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    return res.status(200).json({ success: true, user });
+    const [followersCount, followingCount] = await Promise.all([
+      Follow.countDocuments({ following: user._id }),
+      Follow.countDocuments({ follower: user._id }),
+    ]);
+    return res.status(200).json({ success: true, user: { ...user, followersCount, followingCount } });
   } catch (error) {
     console.error("Own profile lookup failed:", error?.name || "UnknownError");
     return sendError(res, "Could not load profile");
@@ -288,12 +293,15 @@ exports.followUser = async (req, res) => {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    await Follow.updateOne(
+    const follow = await Follow.updateOne(
       { follower: req.auth.userId, following: targetId },
       { $setOnInsert: { follower: req.auth.userId, following: targetId } },
       { upsert: true }
     );
 
+    if (follow.upsertedId) await notify({
+      recipient: targetId, actor: req.auth.userId, type: "follow", event: follow.upsertedId,
+    });
     return res.status(200).json({ success: true, isFollowing: true });
   } catch (error) {
     if (error?.code === 11000) {

@@ -137,6 +137,12 @@ const listPosts = async (filter, req, res) => {
 };
 
 exports.getFeed = async (req, res) => {
+  if (req.query.postId !== undefined) {
+    if (typeof req.query.postId !== "string" || !POST_ID_PATTERN.test(req.query.postId)) {
+      return res.status(400).json({ message: "Invalid post ID." });
+    }
+    return listPosts({ _id: req.query.postId, author: req.auth.userId }, req, res);
+  }
   try {
     const followingIds = await Follow.distinct("following", { follower: req.auth.userId });
     followingIds.push(req.auth.userId);
@@ -147,7 +153,13 @@ exports.getFeed = async (req, res) => {
   }
 };
 
-exports.getExploreFeed = (req, res) => listPosts({}, req, res);
+exports.getExploreFeed = (req, res) => {
+  const { author } = req.query;
+  if (author !== undefined && (typeof author !== "string" || !POST_ID_PATTERN.test(author))) {
+    return res.status(400).json({ success: false, message: "Invalid author id" });
+  }
+  return listPosts(author ? { author } : {}, req, res);
+};
 
 exports.searchHashtag = async (req, res) => {
   const rawTag = typeof req.query.q === "string" ? req.query.q.trim().replace(/^#/, "") : "";
@@ -324,10 +336,17 @@ exports.deletePost = async (req, res) => {
       return res.status(404).json({ success: false, message: "Post not found" });
     }
 
+    const cleanup = await Promise.allSettled([
+      Like.deleteMany({ post: post._id }),
+      Comment.deleteMany({ post: post._id }),
+    ]);
+    const incomplete = cleanup.some((result) => result.status === "rejected");
+    if (incomplete) console.error("Interaction cleanup failed for deleted post", post._id);
     const cleanupCount = await cleanupImages(post.media, req.auth.userId);
     return res.status(200).json({
       success: true,
       message: "Post deleted",
+      ...(incomplete ? { interactionWarning: "Some related records require cleanup" } : {}),
       ...(cleanupCount ? { warning: `${cleanupCount} image(s) could not be deleted from storage` } : {}),
     });
   } catch (error) {

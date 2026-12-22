@@ -71,7 +71,7 @@ function Register() {
       <div className="register-card">
 
         <div className="register-brand">
-          <h1>LUMORA<span>.</span></h1>
+          <h1><img src="/lumora.svg" alt="" />Lumora</h1>
           <p>Connect. Share. Belong.</p>
         </div>
 
@@ -165,6 +165,7 @@ function Register() {
         </form>
 
         <div className="register-footer">
+          <Link className="browse" to="/explore">Explore public posts</Link>
           <p>
             Already have an account?{" "}
             <Link to="/login">Sign in</Link>

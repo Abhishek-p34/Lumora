@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import API from "../services/api";
 
+function duration(seconds) {
+  return Math.floor(seconds / 60) + "m " + seconds % 60 + "s";
+}
+
 function WellbeingConsentCard() {
   const [hasToken] = useState(() =>
     typeof window !== "undefined" && Boolean(window.localStorage.getItem("token"))
@@ -9,12 +13,17 @@ function WellbeingConsentCard() {
   const [loading, setLoading] = useState(hasToken);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [summary, setSummary] = useState(null);
   const segmentRef = useRef(null);
 
   useEffect(() => {
     if (!hasToken) return undefined;
 
     let active = true;
+    API.get("/wellbeing/summary")
+      .then(({ data }) => { if (active) setSummary(data); })
+      .catch(() => { if (active) setSummary({ error: true }); });
+
     API.get("/wellbeing/preferences")
       .then(({ data }) => {
         if (active) {
@@ -51,6 +60,10 @@ function WellbeingConsentCard() {
         durationSeconds,
         startedAt: new Date(segment.startedAt).toISOString(),
       });
+      setSummary((current) => current && !current.error ? {
+        day: current.day + durationSeconds,
+        week: current.week + durationSeconds,
+      } : current);
     } catch {
       reportSessionError();
     }
@@ -117,7 +130,13 @@ function WellbeingConsentCard() {
     <section className="wellbeing-card surface-card" aria-labelledby="wellbeing-title">
       <div className="wellbeing-copy">
         <span className="eyebrow">YOUR WELLBEING</span>
-        <h2 id="wellbeing-title">Screen time</h2>
+        <h2 id="wellbeing-title">Home screen time</h2>
+        {summary?.error ? <p>Screen-time totals unavailable.</p> : summary && (
+          <dl className="usage-summary">
+            <div><dt>Last 24 hours</dt><dd>{duration(summary.day)}</dd></div>
+            <div><dt>Last 7 days</dt><dd>{duration(summary.week)}</dd></div>
+          </dl>
+        )}
         <p>
           When enabled, LUMORA records how long this page stays visible and its broad section
           category. It never records your posts, messages, or detailed browsing history. You can

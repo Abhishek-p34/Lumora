@@ -47,6 +47,16 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    wellness: {
+      allSections: { type: Boolean, default: false },
+      goal: { type: Number, default: 60 },
+      interval: { type: Number, default: 20 },
+      reminders: { type: Boolean, default: true },
+      breaks: { type: Boolean, default: true },
+      quietStart: { type: String, default: "22:00" },
+      quietEnd: { type: String, default: "07:00" },
+      quiet: { type: Boolean, default: false },
+    },
   },
   { timestamps: true }
 );

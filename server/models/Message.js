@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+﻿const mongoose = require("mongoose");
 
 const attachmentSchema = new mongoose.Schema(
   {
@@ -6,6 +6,14 @@ const attachmentSchema = new mongoose.Schema(
     filename: { type: String, required: true, trim: true, maxlength: 255 },
     contentType: { type: String, required: true, trim: true, maxlength: 120 },
     sizeBytes: { type: Number, required: true, min: 1 },
+  },
+  { _id: false }
+);
+
+const reactionSchema = new mongoose.Schema(
+  {
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    emoji: { type: String, required: true, trim: true, maxlength: 32 },
   },
   { _id: false }
 );
@@ -46,6 +54,10 @@ const messageSchema = new mongoose.Schema(
     deletedForEveryoneAt: {
       type: Date,
       default: null,
+    },
+    reactions: {
+      type: [reactionSchema],
+      default: [],
     },
     attachments: {
       type: [attachmentSchema],

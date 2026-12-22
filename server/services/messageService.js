@@ -1,4 +1,4 @@
-const Conversation = require("../models/Conversation");
+﻿const Conversation = require("../models/Conversation");
 const Message = require("../models/Message");
 const User = require("../models/User");
 
@@ -50,6 +50,23 @@ function validateBody(body) {
     throw new MessageServiceError(400, "Message body must be between 1 and 5000 characters");
   }
   return trimmed;
+}
+
+async function updateConversationSummary(conversationId, userId, message) {
+  const messageAt = message.createdAt || new Date();
+  await Conversation.updateOne(
+    {
+      _id: conversationId,
+      participants: userId,
+      $or: [
+        { lastMessageAt: null },
+        { lastMessageAt: { $lt: messageAt } },
+        { lastMessageAt: messageAt, lastMessage: null },
+        { lastMessageAt: messageAt, lastMessage: { $lt: message._id } },
+      ],
+    },
+    { $set: { lastMessage: message._id, lastMessageAt: messageAt } }
+  );
 }
 
 async function createDirectConversation(userId, recipientId) {
@@ -152,6 +169,7 @@ async function sendMessage(userId, conversationId, { body, clientMessageId, repl
       if (String(previous.conversation) !== String(conversationId) || previous.body !== trimmedBody) {
         throw new MessageServiceError(409, "clientMessageId was already used for another message");
       }
+      await updateConversationSummary(conversationId, userId, previous);
       await previous.populate("sender", "name username profilePicture");
       return { message: previous, duplicate: true };
     }
@@ -172,11 +190,11 @@ async function sendMessage(userId, conversationId, { body, clientMessageId, repl
     if (String(previous.conversation) !== String(conversationId) || previous.body !== trimmedBody) {
       throw new MessageServiceError(409, "clientMessageId was already used for another message");
     }
+    await updateConversationSummary(conversationId, userId, previous);
     await previous.populate("sender", "name username profilePicture");
     return { message: previous, duplicate: true };
   }
-  const now = message.createdAt || new Date();
-  await Conversation.updateOne({ _id: conversationId, participants: userId }, { $set: { lastMessage: message._id, lastMessageAt: now } });
+  await updateConversationSummary(conversationId, userId, message);
   await message.populate("sender", "name username profilePicture");
   if (replyMessage) await message.populate({ path: "replyTo", populate: { path: "sender", select: "name username profilePicture" } });
   return { message, duplicate: false };
@@ -204,6 +222,45 @@ async function deleteMessage(userId, messageId) {
   return message;
 }
 
+function validateReaction(emoji) {
+  if (typeof emoji !== "string") throw new MessageServiceError(400, "Reaction must be text");
+  const trimmed = emoji.trim();
+  if (!trimmed || trimmed.length > 32) throw new MessageServiceError(400, "Reaction must be between 1 and 32 characters");
+  return trimmed;
+}
+
+async function changeReaction(userId, messageId, emoji, update, { disallowOwnMessage = false } = {}) {
+  const message = await requireMessage(messageId, userId);
+  if (disallowOwnMessage && String(message.sender) === String(userId)) {
+    throw new MessageServiceError(403, "You cannot react to your own message");
+  }
+  if (message.deletedForEveryoneAt) throw new MessageServiceError(409, "Deleted messages cannot have reactions");
+  const result = await Message.updateOne(
+    { _id: messageId, deletedForEveryoneAt: null },
+    update
+  );
+  if (!result.matchedCount && !result.n) throw new MessageServiceError(409, "Deleted messages cannot have reactions");
+  const updated = await Message.findById(messageId);
+  if (!updated) throw new MessageServiceError(404, "Message not found");
+  await updated.populate("sender", "name username profilePicture");
+  await updated.populate("reactions.user", "name username profilePicture");
+  return { message: updated, changed: Boolean(result.modifiedCount ?? result.nModified) };
+}
+
+async function addReaction(userId, messageId, emoji) {
+  const normalizedEmoji = validateReaction(emoji);
+  return changeReaction(userId, messageId, normalizedEmoji, {
+    $addToSet: { reactions: { user: userId, emoji: normalizedEmoji } },
+  }, { disallowOwnMessage: true });
+}
+
+async function removeReaction(userId, messageId, emoji) {
+  const normalizedEmoji = validateReaction(emoji);
+  return changeReaction(userId, messageId, normalizedEmoji, {
+    $pull: { reactions: { user: userId, emoji: normalizedEmoji } },
+  });
+}
+
 module.exports = {
   MessageServiceError,
   MAX_BODY_LENGTH,
@@ -211,6 +268,7 @@ module.exports = {
   isObjectId,
   parseLimit,
   directKeyFor,
+  requireMessage,
   requireConversation,
   createDirectConversation,
   listConversations,
@@ -218,4 +276,6 @@ module.exports = {
   sendMessage,
   editMessage,
   deleteMessage,
+  addReaction,
+  removeReaction,
 };

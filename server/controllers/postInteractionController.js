@@ -1,6 +1,7 @@
 const Comment = require("../models/Comment");
 const Like = require("../models/Like");
 const Post = require("../models/Post");
+const { notify } = require("../services/activity");
 
 const POST_ID_PATTERN = /^[a-f\d]{24}$/i;
 const MAX_COMMENT_LENGTH = 2000;
@@ -18,16 +19,20 @@ exports.likePost = async (req, res) => {
   if (!validatePostId(postId, res)) return;
 
   try {
-    if (!await findPost(postId)) {
+    const post = await Post.findById(postId).select("author");
+    if (!post) {
       return res.status(404).json({ success: false, message: "Post not found" });
     }
 
-    await Like.updateOne(
+    const like = await Like.updateOne(
       { post: postId, user: req.auth.userId },
       { $setOnInsert: { post: postId, user: req.auth.userId } },
       { upsert: true }
     );
 
+    if (like.upsertedId) await notify({
+      recipient: post.author, actor: req.auth.userId, type: "like", event: like.upsertedId, post: postId,
+    });
     const likes = await Like.countDocuments({ post: postId });
     return res.status(200).json({ success: true, isLiked: true, likes });
   } catch (error) {
@@ -105,15 +110,14 @@ exports.createComment = async (req, res) => {
   }
 
   try {
-    if (!await findPost(postId)) {
-      return res.status(404).json({ success: false, message: "Post not found" });
-    }
-
+    const post = await Post.findById(postId).select("author");
+    if (!post) return res.status(404).json({ success: false, message: "Post not found" });
     const comment = await Comment.create({
       post: postId,
       author: req.auth.userId,
       body: body.trim(),
     });
+    await notify({ recipient: post.author, actor: req.auth.userId, type: "comment", event: comment._id, post: postId });
     await comment.populate("author", "name username profilePicture");
     return res.status(201).json({ success: true, comment: comment.toObject() });
   } catch (error) {

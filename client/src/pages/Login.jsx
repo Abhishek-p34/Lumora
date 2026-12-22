@@ -48,7 +48,7 @@ function Login() {
     <div className="login-page">
       <div className="login-card">
         <div className="login-brand">
-          <h1>LUMORA<span>.</span></h1>
+          <h1><img src="/lumora.svg" alt="" />Lumora</h1>
           <p>Connect. Share. Belong.</p>
         </div>
 
@@ -103,6 +103,7 @@ function Login() {
         </form>
 
         <div className="login-footer">
+          <Link className="browse" to="/explore">Explore public posts</Link>
           <p>
             Don't have an account? <Link to="/register">Create account</Link>
           </p>

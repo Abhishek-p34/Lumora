@@ -1,0 +1,20 @@
+.wellness { width: min(94%, 1000px); margin: 0 auto; padding: 32px 8px 80px; overflow-wrap: anywhere; }
+.wellness h1 { letter-spacing: -1px; }
+.wellness h2 { font-size: 20px; }
+.wellness h3 { font-size: 15px; margin: 20px 0 10px; }
+.wellness p { color: #575761; font-size: 14px; margin: 10px 0; line-height: 1.5; white-space: pre-wrap; }
+.wellness button, .usage-notice button { padding: 10px 16px; border-radius: 9px; border: none; background: #086cca; color: white; font-weight: 600; cursor: pointer; }
+.usage-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,360px),1fr)); gap: 18px; margin-top: 24px; }
+.usage-grid > * { border: 1px solid #ddd; border-radius: 18px; padding: clamp(14px,3vw,26px); }
+.usage-grid label, .usage-day { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; margin: 14px 0; }
+.usage-day progress { flex: 1; min-width: 0; accent-color: #6248da; }
+.usage-grid input, .usage-grid select, .usage-grid textarea { padding: 7px; border: 1px solid #ddd; border-radius: 8px; }
+.usage-grid input[type=checkbox] { width: 18px; height: 18px; flex: none; }
+.usage-grid textarea { width: 100%; min-height: 100px; margin-bottom: 12px; }
+.usage-grid details { padding: 10px 0; border-top: 1px solid #eee; }
+.usage-grid summary { cursor: pointer; }
+.usage-notice { position: fixed; inset: 12px 12px auto auto; max-width: 90vw; background: white; box-shadow: 0 5px 26px #0002; border-radius: 12px; padding: 14px; z-index: 100; }
+.usage-notice button { margin-left: 12px; }
+@media(max-width: 370px) {
+  .destinations a, .rail button { padding-inline: 5px; }
+}

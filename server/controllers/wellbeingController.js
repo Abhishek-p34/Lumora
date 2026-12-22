@@ -1,3 +1,4 @@
+const { Types } = require("mongoose");
 const User = require("../models/User");
 const WellbeingSession = require("../models/WellbeingSession");
 const { WELLBEING_FEATURES } = require("../models/WellbeingSession");
@@ -7,7 +8,7 @@ const getRequestBody = (body) =>
 
 exports.getPreferences = async (req, res) => {
   try {
-    const user = await User.findById(req.auth.userId).select("wellbeingTrackingEnabled");
+    const user = await User.findById(req.auth.userId).select("wellbeingTrackingEnabled wellness");
     if (!user) {
       return res.status(404).json({ success: false, message: "User not found" });
     }
@@ -76,11 +77,11 @@ exports.createSession = async (req, res) => {
   }
 
   try {
-    const user = await User.findById(req.auth.userId).select("wellbeingTrackingEnabled");
+    const user = await User.findById(req.auth.userId).select("wellbeingTrackingEnabled wellness");
     if (!user) {
       return res.status(404).json({ success: false, message: "User not found" });
     }
-    if (!user.wellbeingTrackingEnabled) {
+    if (!user.wellbeingTrackingEnabled || (feature !== "home" && !user.wellness?.allSections)) {
       return res.status(403).json({
         success: false,
         message: "Enable wellbeing tracking before recording sessions",
@@ -115,5 +116,29 @@ exports.listSessions = async (req, res) => {
   } catch (error) {
     console.error("Wellbeing sessions read failed:", error?.name || "UnknownError");
     return res.status(500).json({ success: false, message: "Could not load sessions" });
+  }
+};
+
+exports.getSummary = async (req, res) => {
+  const now = Date.now();
+  const day = 86400000;
+  try {
+    const [totals] = await WellbeingSession.aggregate([
+      { $match: {
+        user: new Types.ObjectId(req.auth.userId),
+        feature: "home",
+        startedAt: { $gte: new Date(now - 7 * day), $lte: new Date(now) },
+      } },
+      { $group: {
+        _id: null,
+        week: { $sum: "$durationSeconds" },
+        day: { $sum: { $cond: [
+          { $gte: ["$startedAt", new Date(now - day)] }, "$durationSeconds", 0,
+        ] } },
+      } },
+    ]);
+    return res.json({ success: true, day: totals?.day ?? 0, week: totals?.week ?? 0 });
+  } catch {
+    return res.status(500).json({ success: false, message: "Could not load screen time" });
   }
 };

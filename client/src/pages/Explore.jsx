@@ -4,6 +4,11 @@ import API from "../services/api";
 import "./Explore.css";
 
 function Explore() {
+  const [params] = useSearchParams();
+  return <ExploreResults key={params.get("q") || ""} />;
+}
+
+function ExploreResults() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
   const [query, setQuery] = useState(initialQuery);
@@ -17,16 +22,16 @@ function Explore() {
     let active = true;
     const loadExplore = async () => {
       try {
-        const requests = [API.get("/posts/explore")];
+        const requests = [initialQuery.startsWith("#") ? null : API.get("/posts/explore")];
         if (initialQuery.trim()) {
           requests.push(API.get("/users/search", { params: { q: initialQuery.trim() } }));
           const hashtag = initialQuery.trim().replace(/^#/, "");
-          if (hashtag) requests.push(API.get("/posts/hashtags", { params: { q: hashtag } }).catch(() => null));
+          if (initialQuery.startsWith("#") && hashtag) requests.push(API.get("/posts/hashtags", { params: { q: hashtag } }));
         }
         const [postResponse, userResponse, hashtagResponse] = await Promise.all(requests);
         if (!active) return;
         setPeople(userResponse?.data?.users || []);
-        const defaultPosts = postResponse.data?.posts || [];
+        const defaultPosts = postResponse?.data?.posts || [];
         const tagPosts = hashtagResponse?.data?.posts || [];
         setPosts(initialQuery.trim().startsWith("#") ? tagPosts : defaultPosts);
       } catch (requestError) {
@@ -40,6 +45,7 @@ function Explore() {
   const submitSearch = (event) => {
     event.preventDefault();
     const term = query.trim();
+    if (term === initialQuery) return;
     setLoading(true);
     setError("");
     setSearchParams(term ? { q: term } : {});
@@ -78,7 +84,7 @@ function Explore() {
           <button className={person.isFollowing ? "follow-button is-following" : "follow-button"} type="button" disabled={busyUser === person.id || !localStorage.getItem("token")} onClick={() => toggleFollow(person)}>{person.isFollowing ? "Following" : "Follow"}</button>
         </article>)}
       </div></section>}
-      <section className="explore-section"><h2>{initialQuery.startsWith("#") ? `Posts for ${initialQuery}` : "Popular posts"}</h2>
+      <section className="explore-section"><h2>{initialQuery.startsWith("#") ? `Posts for ${initialQuery}` : "Latest posts"}</h2>
         {loading ? <p className="explore-empty">Loading posts…</p> : posts.length ? <div className="post-grid">
           {posts.map((post) => <article className="explore-post surface-card" key={post._id || post.id}>
             {post.media?.[0]?.url && <img className="explore-post-image" src={post.media[0].url} alt="Post" loading="lazy" />}

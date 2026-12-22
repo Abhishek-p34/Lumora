@@ -1,13 +1,13 @@
 :root {
-  --color-ink: #272238;
-  --color-muted: #77738a;
+  --color-ink: #111;
+  --color-muted: #656565;
   --color-surface: #ffffff;
-  --color-canvas: #faf9fc;
-  --color-border: #eeeaf4;
-  --color-purple: #8b5cf6;
+  --color-canvas: #fff;
+  --color-border: #ddd;
+  --color-purple: #086cca;
   --color-pink: #ec4899;
-  --gradient-brand: linear-gradient(110deg, #8b5cf6 0%, #c14de5 52%, #ec4899 100%);
-  --shadow-card: 0 8px 28px rgba(45, 30, 78, 0.07);
+  --gradient-brand: #087be1;
+  --shadow-card: none;
 }
 
 #root {
@@ -43,4 +43,51 @@
   border: 1px solid var(--color-border);
   border-radius: 18px;
   box-shadow: var(--shadow-card);
+}
+
+.login-page, .register-page {
+  min-height: 100dvh;
+  background: white;
+  gap: clamp(24px, 5vw, 80px);
+}
+.login-card, .register-card {
+  max-width: 370px;
+  padding: 34px;
+  box-shadow: none;
+  border-radius: 4px;
+}
+.login-brand h1, .register-brand h1 {
+  font: bold italic 48px Georgia, serif;
+  letter-spacing: -3px;
+  color: #111;
+}
+.login-brand p, .register-brand p, .login-heading p, .register-heading p { display: none; }
+.login-heading h2, .register-heading h2 { text-align: center; font-size: 17px; }
+.form-group label { color: #333; font-size: 13px; }
+.form-group input { border-radius: 5px; background: #fafafa; }
+.login-button, .register-button { box-shadow: none; border-radius: 8px; padding: 11px; }
+.browse { display: block; margin: 16px 0; padding-top: 16px; border-top: 1px solid #ddd; }
+@media (min-width: 830px) {
+  .login-page::before, .register-page::before {
+    content: "";
+    width: min(40vw,400px);
+    aspect-ratio: 5/7;
+    background: url("./assets/sunset.svg") center / contain no-repeat;
+    filter: drop-shadow(0 15px 15px #271c481c);
+  }
+}
+@media (max-width: 480px) {
+  .login-card, .register-card { border: 0; padding: 16px 8px; }
+}
+
+.explore-page { max-width: 960px; }
+.explore-header .eyebrow, .explore-header p { display: none; }
+.explore-search input { background: #f3f3f3; border: 0; }
+.profile-grid, .post-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+.profile-grid article, .explore-post { border-radius: 0; border: none; background: #f7f7f7; overflow-wrap: anywhere; }
+.profile-grid img, .explore-post-image { display: block; aspect-ratio: 4/5; }
+@media(max-width: 680px) {
+  .profile-grid, .post-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .explore-post-copy { padding: 10px; font-size: 13px; }
+  .profile-grid p, .profile-grid small { margin: 10px; }
 }

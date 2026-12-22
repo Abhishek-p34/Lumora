@@ -10,11 +10,9 @@ const storySchema = new mongoose.Schema(
       required: true,
       index: true,
     },
-    mediaUrl: {
-      type: String,
-      required: true,
-      trim: true,
-    },
+    mediaUrl: { type: String, trim: true },
+    image: { type: Buffer, select: false, required() { return !this.mediaUrl; } },
+    mime: { type: String, enum: ["image/jpeg", "image/png", "image/webp"] },
     mediaType: {
       type: String,
       enum: ["image", "video"],
