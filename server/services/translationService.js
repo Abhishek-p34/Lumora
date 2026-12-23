@@ -91,11 +91,41 @@ async function translateWithLibre({
   };
 }
 
+async function translateWithAzure(text, source, target) {
+  const params = new URLSearchParams({ "api-version": "3.0", to: target });
+  if (source !== "auto") params.set("from", source);
+  const headers = {
+    "Content-Type": "application/json",
+    "Ocp-Apim-Subscription-Key": process.env.AZURE_TRANSLATOR_KEY,
+  };
+  if (process.env.AZURE_TRANSLATOR_REGION) {
+    headers["Ocp-Apim-Subscription-Region"] = process.env.AZURE_TRANSLATOR_REGION;
+  }
+  try {
+    const response = await fetch("https://api.cognitive.microsofttranslator.com/translate?" + params, {
+      method: "POST", headers, body: JSON.stringify([{ Text: text.trim() }]),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) {
+      console.warn("Azure translation HTTP status", response.status);
+      throw new Error();
+    }
+    const [result] = await response.json();
+    const translatedText = result?.translations?.[0]?.text?.trim();
+    if (!translatedText) throw new Error();
+    return { translatedText, detectedSourceLanguage: result.detectedLanguage?.language || null,
+      targetLanguage: target, provider: "azure" };
+  } catch {
+    throw Object.assign(new Error("Translation service is unavailable. Please try again later."), { status: 502 });
+  }
+}
+
 async function translateText({ text, sourceLanguage, targetLanguage }) {
   if (typeof text !== "string" || !text.trim() || text.length > 5000) {
     throw Object.assign(new Error("Enter 1 to 5000 characters."), { status: 400 });
   }
   const { source, target } = validateLanguages(sourceLanguage, targetLanguage);
+  if (process.env.AZURE_TRANSLATOR_KEY) return translateWithAzure(text, source, target);
   try {
     return await translateWithLibre({ text, sourceLanguage: source, targetLanguage: target });
   } catch (error) {
@@ -128,7 +158,7 @@ async function translateText({ text, sourceLanguage, targetLanguage }) {
     if (!translatedText || result.done_reason === "length") throw new Error();
     return { translatedText, detectedSourceLanguage: null, targetLanguage: target, provider: "ollama" };
   } catch {
-    throw Object.assign(new Error("Translation service is unavailable. Check local LibreTranslate or Ollama and its installed model."), { status: 502 });
+    throw Object.assign(new Error("Translation service is unavailable. Try selecting the original language in a supported browser."), { status: 502 });
   }
 }
 

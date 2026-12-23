@@ -1,6 +1,7 @@
 ﻿
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, useParams } from "react-router-dom";
 
+import Recovery from "./pages/Recovery";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Home from "./pages/Home";
@@ -29,6 +30,7 @@ function Screens() {
       <Navbar />
       <WellbeingProvider>
       <Routes location={background || location}>
+        <Route path="/forgot-password" element={<Recovery />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/profile/:username" element={<ProfileRoute />} />

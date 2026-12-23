@@ -86,7 +86,7 @@ function Viewer({ story, items, previous, next, close }) {
   </section>;
 }
 
-export default function Stories({ user, creators }) {
+export default function Stories({ user }) {
   const dialog = useRef(null);
   const [stories, setStories] = useState([]);
   const [refresh, setRefresh] = useState(0);
@@ -168,11 +168,6 @@ export default function Stories({ user, creators }) {
         <button key={name} onClick={() => open(items[0]._id)}>
           <Portrait person={items[0].author} />{name === user?.username ? "Your story" : name}
         </button>
-      ))}
-      {creators.filter((person) => !groups.has(person.username)).map((person) => (
-        <Link key={person.username} to={"/profile/" + person.username}>
-          <Portrait person={person} />{person.username}
-        </Link>
       ))}
     </div>
     {failed && <button className="comment-link" onClick={() => setRefresh(refresh + 1)}>Stories unavailable · Retry</button>}

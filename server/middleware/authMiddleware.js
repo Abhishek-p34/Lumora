@@ -1,6 +1,6 @@
 ﻿const jwt = require("jsonwebtoken");
 
-function verifyToken(token) {
+async function verifyToken(token) {
   const secret = process.env.JWT_SECRET;
   if (!secret) throw new Error("Authentication service is unavailable");
 
@@ -8,10 +8,14 @@ function verifyToken(token) {
   if (typeof payload.id !== "string" || !/^[a-f\d]{24}$/i.test(payload.id)) {
     throw new Error("Invalid or expired token");
   }
+  const version = payload.version ?? 0;
+  const valid = await require("../models/User").exists({ _id: payload.id,
+    sessionVersion: version === 0 ? { $in: [null, 0] } : version });
+  if (!valid) throw new Error("Invalid or expired token");
   return { userId: payload.id };
 }
 
-const authenticateToken = (req, res, next) => {
+const authenticateToken = async (req, res, next) => {
   const authorization = req.get("authorization") || "";
   const match = authorization.match(/^Bearer\s+([^\s]+)$/i);
 
@@ -23,7 +27,7 @@ const authenticateToken = (req, res, next) => {
   }
 
   try {
-    req.auth = verifyToken(match[1]);
+    req.auth = await verifyToken(match[1]);
     return next();
   } catch (error) {
     if (error.message === "Authentication service is unavailable") {

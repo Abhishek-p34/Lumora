@@ -20,7 +20,8 @@ const id = "123456789012345678901234";
 const postId = "abcdefabcdefabcdefabcdef";
 let server, base, token;
 
-before(async () => {
+before(async (t) => {
+  t.mock.method(User, "exists", async () => true);
   process.env.JWT_SECRET = "local-test-only";
   token = jwt.sign({ id }, process.env.JWT_SECRET);
   const app = express();

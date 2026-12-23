@@ -11,11 +11,11 @@ function createMessageSocket(io, dependencies = {}) {
   const publish = dependencies.publishPersistedMessage || publishPersistedMessage;
   const publishMutation = dependencies.publishMessageMutation || publishMessageMutation;
 
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     try {
       const token = socket.handshake.auth?.token;
       if (typeof token !== "string" || !token) return next(new Error("Authentication required"));
-      socket.data.auth = authenticateToken.verifyToken(token);
+      socket.data.auth = await authenticateToken.verifyToken(token);
       return next();
     } catch (error) {
       return next(new Error(error.message === "Authentication service is unavailable"

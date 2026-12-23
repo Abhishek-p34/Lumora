@@ -103,6 +103,7 @@ function Login() {
         </form>
 
         <div className="login-footer">
+          <p><Link to="/forgot-password">Forgot password?</Link></p>
           <Link className="browse" to="/explore">Explore public posts</Link>
           <p>
             Don't have an account? <Link to="/register">Create account</Link>

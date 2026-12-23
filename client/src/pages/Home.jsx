@@ -184,8 +184,6 @@ function Home() {
     }
   };
 
-  const creators = [...new Map(posts.map(({ author }) => [author?.username, author])).values()]
-    .filter((author) => author?.username && author.username !== user?.username);
   const getInitials = (name = "User") => name.split(" ").filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
   return (
@@ -194,7 +192,7 @@ function Home() {
         <main className="main-feed">
           {singlePost ? <header className="feed-title"><h1>Your post</h1><Link to="/activity">Back to activity</Link></header> : <>
             <header className="feed-title"><h1><img src="/lumora.svg" alt="" />Following</h1><Link to="/explore">Explore</Link></header>
-            <Stories user={user} creators={creators} />
+            <Stories user={user} />
           </>}
           {error && <p className="home-feedback" role="alert">{error}</p>}
           <dialog ref={dialog} className="create-dialog" aria-label="Create post" onCancel={() => navigate("/", { replace: true })}>

@@ -3,6 +3,23 @@ const assert = require("node:assert/strict");
 const Conversation = require("../models/Conversation");
 const Message = require("../models/Message");
 const translationService = require("../services/translationService");
+delete process.env.AZURE_TRANSLATOR_KEY;
+
+test("hosted translation auto-detects the source and bypasses localhost", async t => {
+  process.env.AZURE_TRANSLATOR_KEY = "mock";
+  t.after(() => { delete process.env.AZURE_TRANSLATOR_KEY; });
+  t.mock.method(global, "fetch", async (url, options) => {
+    assert.equal(new URL(url).hostname, "api.cognitive.microsofttranslator.com");
+    assert.equal(new URL(url).searchParams.has("from"), false);
+    assert.equal(options.headers["Ocp-Apim-Subscription-Key"], "mock");
+    assert.equal(JSON.parse(options.body)[0].Text, "how are you");
+    return { ok: true, json: async () => [{ detectedLanguage: { language: "en" },
+      translations: [{ text: "आप कैसे हैं?" }] }] };
+  });
+  const result = await translationService.translateText({ text: "how are you", targetLanguage: "hi" });
+  assert.equal(result.translatedText, "आप कैसे हैं?");
+  assert.equal(result.detectedSourceLanguage, "en");
+});
 
 const userId = "111111111111111111111111";
 const conversationId = "333333333333333333333333";

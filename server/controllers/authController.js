@@ -10,13 +10,13 @@ const {
 } = require("../utils/authValidation");
 
 // Generate JWT token
-const generateToken = (userId) => {
+const generateToken = (userId, version = 0) => {
   if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET is not configured");
   }
 
   return jwt.sign(
-    { id: userId.toString() },
+    { id: userId.toString(), version },
     process.env.JWT_SECRET,
     { expiresIn: "7d", algorithm: "HS256" }
   );
@@ -89,7 +89,7 @@ exports.registerUser = async (req, res) => {
       password,
     });
 
-    const token = generateToken(user._id);
+    const token = generateToken(user._id, user.sessionVersion);
 
     return res.status(201).json({
       success: true,
@@ -143,7 +143,7 @@ exports.loginUser = async (req, res) => {
 
     const user = await User.findOne({
       email: normalizedEmail,
-    }).select("+password");
+    }).select("+password +sessionVersion");
 
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({
@@ -152,7 +152,7 @@ exports.loginUser = async (req, res) => {
       });
     }
 
-    const token = generateToken(user._id);
+    const token = generateToken(user._id, user.sessionVersion);
 
     return res.status(200).json({
       success: true,

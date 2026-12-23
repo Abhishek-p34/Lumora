@@ -61,6 +61,7 @@ app.use("/api/posts", postRoutes);
 app.use("/api/stories", require("./routes/storyRoutes"));
 app.use("/api/messages", messageRoutes);
 app.use("/api/activity", require("./routes/activityRoutes"));
+app.post("/api/internal/run-schedules", require("./services/scheduler").runScheduled);
 app.use("/api/schedules/:conversation", require("./routes/scheduleRoutes"));
 
 // Start server after MongoDB connection
