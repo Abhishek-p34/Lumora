@@ -11,7 +11,7 @@ async function deliverNext() {
       { status: "sending", lease: { $lte: now } },
     ],
   }, { $inc: { attempts: 1 }, $set: { status: "sending", lease: new Date(+now + 60000) } },
-  { new: true, sort: { due: 1 } });
+  { returnDocument: "after", sort: { due: 1 } });
   if (!job) return false;
   const claim = { _id: job._id, status: "sending", lease: job.lease };
   const conversation = String(job.conversation);

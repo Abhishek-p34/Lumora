@@ -56,7 +56,7 @@ router.put("/moods", async (req, res) => {
       !Mood.schema.path("mood").enumValues.includes(mood) ||
       typeof journal !== "string" || journal.length > 2000) return fail(res, "Invalid check-in.");
   const entry = await Mood.findOneAndUpdate({ user: req.auth.userId, day },
-    { $set: { mood, journal: journal.trim() } }, { new: true, upsert: true, runValidators: true });
+    { $set: { mood, journal: journal.trim() } }, { returnDocument: "after", upsert: true, runValidators: true });
   res.json({ entry });
 });
 router.use((_error, _req, res, _next) => {

@@ -39,14 +39,14 @@ function respond(res, job) {
 }
 router.patch("/:id", validate, async (req, res) => {
   respond(res, await Job.findOneAndUpdate({ ...req.scope, status: "pending" },
-    { $set: req.details }, { new: true }));
+    { $set: req.details }, { returnDocument: "after" }));
 });
 router.delete("/:id", async (req, res) => {
   respond(res, await Job.findOneAndDelete({ ...req.scope, status: { $in: ["pending", "failed"] } }));
 });
 router.post("/:id/retry", async (req, res) => {
   respond(res, await Job.findOneAndUpdate({ ...req.scope, status: "failed" },
-    { $set: { status: "pending", attempts: 0, due: new Date() } }, { new: true }));
+    { $set: { status: "pending", attempts: 0, due: new Date() } }, { returnDocument: "after" }));
 });
 router.use((error, req, res, next) => {
   const known = error instanceof messages.MessageServiceError;

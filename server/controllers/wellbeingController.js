@@ -36,7 +36,7 @@ exports.updatePreferences = async (req, res) => {
     const user = await User.findByIdAndUpdate(
       req.auth.userId,
       { $set: { wellbeingTrackingEnabled: trackingEnabled } },
-      { new: true, runValidators: true, select: "wellbeingTrackingEnabled" }
+      { returnDocument: "after", runValidators: true, select: "wellbeingTrackingEnabled" }
     );
     if (!user) {
       return res.status(404).json({ success: false, message: "User not found" });
