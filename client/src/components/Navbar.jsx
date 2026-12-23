@@ -46,7 +46,7 @@ export default function Navbar() {
       socket.disconnect();
     };
   }, [token]);
-  if (["/login", "/register"].includes(pathname)) return null;
+  if (["/login", "/register", "/forgot-password"].includes(pathname)) return null;
 
   function logout() {
     setUnread(0);

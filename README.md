@@ -99,3 +99,11 @@ Codex assisted with a subsequent review, bug fixes, profile post browsing, scree
 - Feed and comment pagination use timestamps. Items sharing a page-boundary timestamp can be skipped.
 - Related-record and image cleanup is best effort. Partial failures can require manual cleanup.
 - The production build and sign-in page were checked locally. Live database, media, translation and two-browser flows still need verification.
+
+## Production recovery and scheduled messages
+
+Set CLIENT_URL to the exact HTTPS frontend origin without a trailing slash. On the API service only, set RESEND_API_KEY and RESET_FROM (an email address on a verified Resend domain). Disable email click tracking to preserve the reset link fragment. Reset links expire in 15 minutes. A new request after one minute replaces the previous link. Check server logs for provider rejection codes if mail is missing.
+
+The API polls every five seconds while running. For a sleeping service, set SCHEDULER_SECRET to a random secret of at least 32 characters. Configure a trusted external scheduler to POST /api/internal/run-schedules on the API host every minute with the Authorization header set to Bearer followed by a space and that secret. A successful run returns 204. Allow for startup delay. Keep the secret out of URLs and client settings. An always-on API can use the built-in poller alone.
+
+After deployment, schedule a message between two test accounts, close both browsers, and check delivery after the scheduled time. Confirm that the recipient sees one copy and the sender sees a sent entry.

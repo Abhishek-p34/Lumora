@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const jwt = require("jsonwebtoken");
 const { createMessageSocket, userRoom, conversationRoom } = require("../realtime/messageSocket");
 
+test.before((t) => { t.mock.method(require("../models/User"), "exists", async () => true); });
 const userId = "111111111111111111111111";
 const otherId = "222222222222222222222222";
 const conversationId = "333333333333333333333333";

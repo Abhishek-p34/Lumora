@@ -23,6 +23,9 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    resetDigest: { type: String, select: false, index: true, sparse: true },
+    resetExpires: { type: Date, select: false },
+    sessionVersion: { type: Number, select: false },
     password: {
       type: String,
       required: true,

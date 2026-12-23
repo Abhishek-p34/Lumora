@@ -7,6 +7,7 @@ const schema = new Schema({
   due: { type: Date, required: true },
   status: { type: String, enum: ["pending", "sending", "sent", "failed"], default: "pending" },
   lease: Date,
+  attempts: { type: Number, default: 0 },
   sentAt: Date,
 }, { timestamps: true });
 

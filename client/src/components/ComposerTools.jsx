@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import API from "../services/api";
+import { translateOnDevice } from "../services/deviceTranslation";
 import { getMessageSocket } from "../services/socket";
 import { getConversationMessages } from "../services/messages";
 import Icon from "./Icon";
@@ -18,6 +19,7 @@ export default function ComposerTools({ conversation, draft, setDraft, sending, 
   const dialog = useRef(null);
   const [mode, setMode] = useState("");
   const [language, setLanguage] = useState("en");
+  const [source, setSource] = useState("auto");
   const [preview, setPreview] = useState("");
   const [localAI, setLocalAI] = useState(false);
   const [text, setText] = useState("");
@@ -102,13 +104,23 @@ export default function ComposerTools({ conversation, draft, setDraft, sending, 
     } finally { setBusy(false); }
   }
   async function translate() {
+    const local = await translateOnDevice(draft, source, language);
+    if (local) {
+      setPreview(local.translatedText);
+      setLocalAI(true);
+      return;
+    }
     const { data } = await API.post("/messages/translate", {
-      text: draft, sourceLanguage: "auto", targetLanguage: language,
+      text: draft, sourceLanguage: source, targetLanguage: language,
     });
     setPreview(data.translation.translatedText);
     setLocalAI(data.translation.provider === "ollama");
   }
   async function save() {
+    if (!(Date.parse(due) > Date.now())) {
+      setError("Choose a future time in your local time zone.");
+      return;
+    }
     const payload = { body: text, due: new Date(due).toISOString() };
     const { data } = editing ? await API.patch(path + "/" + editing, payload) : await API.post(path, payload);
     setJobs((rows) => [data.job, ...rows.filter((row) => row._id !== data.job._id)]);
@@ -133,7 +145,7 @@ export default function ComposerTools({ conversation, draft, setDraft, sending, 
       {activeJobs.map((job) => <article className={"scheduled-item " + job.status} key={job._id}>
         <Icon name="Wellbeing" />
         <div>
-          <strong>{job.status === "failed" ? "Failed to send" : job.status === "sending" ? "Sending…" : "Scheduled"}</strong>
+          <strong>{job.status === "failed" ? "Failed to send" : job.status === "sending" && job.attempts > 1 ? "Retrying" : job.status === "sending" ? "Sending…" : "Scheduled"}</strong>
           <time dateTime={job.due}>{new Date(job.due).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</time>
           <p>{job.body}</p>
         </div>
@@ -166,13 +178,19 @@ export default function ComposerTools({ conversation, draft, setDraft, sending, 
       <fieldset disabled={busy}>
         {mode === "translate" ? <>
           <p>{draft}</p>
-          <label>Translate to
-            <select value={language} onChange={(event) => { setLanguage(event.target.value); setPreview(""); }}>
+          <label>Translate from
+            <select value={source} onChange={(event) => { setSource(event.target.value); setPreview(""); setError(""); }}>
+              <option value="auto">Automatic</option>
               <option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option>
             </select>
           </label>
-          <small>Preview uses the configured provider or a local AI model. The first translation may take a minute.</small>
-          <button onClick={() => run(translate)}>{busy ? "Translating…" : "Preview translation"}</button>
+          <label>Translate to
+            <select value={language} onChange={(event) => { setLanguage(event.target.value); setPreview(""); setError(""); }}>
+              <option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option>
+            </select>
+          </label>
+          <small>Your browser may download a language pack. If unavailable, the draft goes to the configured translation service.</small>
+          <button disabled={source === language} onClick={() => run(translate)}>{busy ? "Translating…" : "Preview translation"}</button>
           {localAI && preview && <small>Local AI translation · Review the wording before sending.</small>}
           <textarea aria-label="Editable translation" placeholder="Edit your translation here" value={preview}
             maxLength={5000} onChange={(event) => setPreview(event.target.value)} />

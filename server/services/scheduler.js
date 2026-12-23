@@ -10,7 +10,7 @@ async function deliverNext() {
       { status: "pending", due: { $lte: now } },
       { status: "sending", lease: { $lte: now } },
     ],
-  }, { $set: { status: "sending", lease: new Date(+now + 60000) } },
+  }, { $inc: { attempts: 1 }, $set: { status: "sending", lease: new Date(+now + 60000) } },
   { new: true, sort: { due: 1 } });
   if (!job) return false;
   const claim = { _id: job._id, status: "sending", lease: job.lease };
@@ -20,7 +20,11 @@ async function deliverNext() {
     result = await messages.sendMessage(String(job.sender), conversation, {
       body: job.body, clientMessageId: "scheduled-" + job._id,
     });
-  } catch {
+  } catch (error) {
+    const permanent = error instanceof messages.MessageServiceError && error.status < 500;
+    console.warn("Scheduled delivery failed", job._id, error.name, error.status);
+    // Leave transient failures leased for one minute before reclaiming the same delivery key.
+    if (!permanent && job.attempts < 3) return true;
     await Job.updateOne(claim, { $set: { status: "failed" }, $unset: { lease: 1 } });
     return true;
   }
@@ -32,12 +36,17 @@ async function deliverNext() {
   return true;
 }
 
+
+async function drainDue() {
+  for (let count = 0; count < 50; count++) {
+    if (!await deliverNext()) break;
+  }
+}
+
 function startScheduler() {
   async function poll() {
     try {
-      for (let count = 0; count < 50; count++) {
-        if (!await deliverNext()) break;
-      }
+      await drainDue();
     } catch (error) {
       console.error("Schedule polling failed", error.name);
     }
@@ -46,4 +55,14 @@ function startScheduler() {
   void poll();
 }
 
-module.exports = { deliverNext, startScheduler };
+// An external timer can wake an idle web service. Claims are shared with the local poller.
+async function runScheduled(req, res) {
+  const secret = process.env.SCHEDULER_SECRET;
+  if (!secret || secret.length < 32 || req.get("authorization") !== "Bearer " + secret) {
+    return res.sendStatus(403);
+  }
+  await drainDue();
+  res.sendStatus(204);
+}
+
+module.exports = { deliverNext, startScheduler, runScheduled };

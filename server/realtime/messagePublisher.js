@@ -60,4 +60,8 @@ async function publishMessageMutation(conversationId, message, { deleted = false
   }
 }
 
-module.exports = { configureMessagePublisher, publishPersistedMessage, publishMessageMutation };
+function disconnectUser(id) {
+  ioInstance?.in("user:" + id).disconnectSockets(true);
+}
+
+module.exports = { disconnectUser, configureMessagePublisher, publishPersistedMessage, publishMessageMutation };

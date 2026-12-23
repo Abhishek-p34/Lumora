@@ -17,6 +17,7 @@ import { getMessageSocket, requestSocketMessage, requestSocketMutation } from ".
 import { applyMessageMutation, getMenuPosition, getMessageActions, mergeMessages, REACTION_EMOJIS } from "../services/messageState";
 import "./Messages.css";
 import ComposerTools from "../components/ComposerTools";
+import { translateOnDevice } from "../services/deviceTranslation";
 
 const PAGE_SIZE = 30;
 
@@ -664,8 +665,10 @@ function Messages() {
     setTranslationLoading(true);
     setTranslationDialog((current) => current ? { ...current, sourceCode, targetCode, error: "" } : current);
     try {
-      const response = await translateMessage(translationDialog.message._id, sourceCode, targetCode);
-      setTranslationDialog((current) => current ? { ...current, result: response.data, error: "" } : current);
+      const { body, _id } = translationDialog.message;
+      const local = await translateOnDevice(body, sourceCode, targetCode);
+      const result = local || (await translateMessage(_id, sourceCode, targetCode)).data;
+      setTranslationDialog((current) => current?.message._id === _id ? { ...current, result, error: "" } : current);
     } catch (error) {
       const message = error?.response?.data?.message || "Could not translate this message.";
       setTranslationDialog((current) => current ? { ...current, result: null, error: message } : current);

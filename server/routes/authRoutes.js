@@ -7,6 +7,7 @@ const {
 
 const router = express.Router();
 
+router.use(require("./recoveryRoutes"));
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 

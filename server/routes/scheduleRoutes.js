@@ -46,7 +46,7 @@ router.delete("/:id", async (req, res) => {
 });
 router.post("/:id/retry", async (req, res) => {
   respond(res, await Job.findOneAndUpdate({ ...req.scope, status: "failed" },
-    { $set: { status: "pending", due: new Date() } }, { new: true }));
+    { $set: { status: "pending", attempts: 0, due: new Date() } }, { new: true }));
 });
 router.use((error, req, res, next) => {
   const known = error instanceof messages.MessageServiceError;
