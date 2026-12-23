@@ -7,7 +7,7 @@ const User = require("../models/User");
 const { verifyToken } = require("../middleware/authMiddleware");
 
 test("email reset consumes the digest once and invalidates the old session", async t => {
-  Object.assign(process.env, { CLIENT_URL: "https://example.org", RESEND_API_KEY: "mock",
+  Object.assign(process.env, { CLIENT_URL: "https://example.org/", RESEND_API_KEY: "mock",
     RESET_FROM: "test@example.org", JWT_SECRET: "test-only" });
   const app = express();
   app.use(express.json(), require("../routes/recoveryRoutes"));
@@ -23,6 +23,7 @@ test("email reset consumes the digest once and invalidates the old session", asy
   t.mock.method(global, "fetch", async (url, options) => {
     if (url.startsWith("http://127.")) return original(url, options);
     assert.equal(url, "https://api.resend.com/emails");
+    assert.ok(JSON.parse(options.body).text.includes("https://example.org/forgot-password#"));
     token = JSON.parse(options.body).text.match(/forgot-password#([a-f0-9]+)/)[1];
     return { ok: true };
   });
@@ -38,6 +39,11 @@ test("email reset consumes the digest once and invalidates the old session", asy
     return { _id: id };
   });
   t.mock.method(User, "exists", async q => q._id ? q.sessionVersion === 1 : q.resetDigest === stored?.resetDigest);
+  const log = t.mock.method(console, "error", () => {});
+  process.env.RESET_FROM = " ";
+  assert.equal((await post("/forgot-password", { email: "member@example.org" })).status, 503);
+  assert.deepEqual(log.mock.calls[0].arguments, ["Password reset configuration:", "missing RESET_FROM"]);
+  process.env.RESET_FROM = "test@example.org";
   assert.equal((await post("/forgot-password", { email: "member@example.org" })).status, 202);
   assert.ok(token && stored.resetDigest !== token && stored.resetExpires > new Date());
   const payload = { token, password: "new-test-password" };

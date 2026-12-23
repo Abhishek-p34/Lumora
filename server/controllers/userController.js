@@ -152,7 +152,7 @@ exports.updateOwnProfile = async (req, res) => {
     const user = await User.findByIdAndUpdate(
       req.auth.userId,
       { $set: updates },
-      { new: true, runValidators: true, select: "name username email profilePicture bio createdAt" }
+      { returnDocument: "after", runValidators: true, select: "name username email profilePicture bio createdAt" }
     ).lean();
     if (!user) {
       return res.status(404).json({ success: false, message: "User not found" });
